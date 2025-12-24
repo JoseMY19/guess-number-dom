@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROYECTO FINAL</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Bienvenidos a mi Videojuego</h1>
+    </header>
+    
+    <main>
+        <div id="contador">Intentos: 0/3 🎯</div>
+        <section>
+            <article >
+                <h2>🎮 Comienze el Juego 🎮</h2>
+                <p>Ingrese un numero del 1 al 10 🔢</p>
+            </article>
+            <form>
+            <input type="text" placeholder="Ingrese un numero" id="numero">
+            <button id="iniciar" type="button">🚀 Iniciar</button>
+            <button id="dificultad" type="button">🔥 Modo Difícil (1-100)</button>
+            </form>
+        </section>
+       
+        
+
+        <script>
+
+            let maximosIntentos = 3;
+            let intentosActuales = 0;
+            let rango = 10; // este rango es inicio del juego en modo facil
+            let numeroAleatorio = Math.floor(Math.random() * rango) + 1;
+            let esModoDificil = false;
+
+            console.log('Estado inicial del juego:');
+            console.log('Máximos intentos:', maximosIntentos);
+            console.log('Intentos actuales:', intentosActuales);
+            console.log('Rango:', rango);
+            console.log('Número aleatorio:', numeroAleatorio);
+            console.log('Modo difícil:', esModoDificil);
+
+            const botonIniciar = document.querySelector('#iniciar');
+            const entradaNumero = document.querySelector('#numero');
+            const botonDificultad = document.querySelector('#dificultad');
+            const mostrarIntentos = document.querySelector('#contador');
+            const botonReiniciar = document.createElement('button');
+            botonReiniciar.textContent = '🔄 Reiniciar Juego';
+            botonReiniciar.id = 'reiniciar';
+            botonReiniciar.type = 'button';
+            botonReiniciar.style.display = 'none'; // Display es para ver como se muestra el elemento
+            document.querySelector('form').appendChild(botonReiniciar);
+
+            // Este Es para El contador de intentos
+            mostrarIntentos.textContent = 'Intentos: 0/' + maximosIntentos + ' 🎯';
+
+            // Para La logica del boton de dificultdad
+            botonDificultad.addEventListener('click', () => {
+                console.log('Cambiando dificultad...');
+                if (!esModoDificil) {
+                    rango = 100;
+                    maximosIntentos = 3; 
+                    esModoDificil = true;
+                    botonDificultad.textContent = '😎 Modo Fácil (1-10)';
+                    document.querySelector('p').textContent = 'Ingrese un numero del 1 al 100 🔥';
+                    document.querySelector('#contador').textContent = 'Intentos: 0/3 🎯';
+                    console.log('Cambiado a modo difícil: rango=100, maximosIntentos=3');
+                } else {
+                    rango = 10;
+                    maximosIntentos = 3;
+                    esModoDificil = false;
+                    botonDificultad.textContent = '🔥 Modo Difícil (1-100)';
+                    document.querySelector('p').textContent = 'Ingrese un numero del 1 al 10 🔢';
+                    document.querySelector('#contador').textContent = 'Intentos: 0/3 🎯';
+                    console.log('Cambiado a modo fácil: rango=10, maximosIntentos=3');
+                }
+                // Reiniciar juego al cambiar dificultad
+                intentosActuales = 0;
+                numeroAleatorio = Math.floor(Math.random() * rango) + 1;
+                console.log('Juego reiniciado por cambio de dificultad:');
+                console.log('Nuevo número aleatorio:', numeroAleatorio);
+                console.log('Intentos actuales:', intentosActuales);
+                entradaNumero.value = '';
+                entradaNumero.disabled = false; // Para poder reiniciar sin necesidad de recargar la pagina
+                botonIniciar.disabled = false;
+                botonReiniciar.style.display = 'none';
+                mostrarIntentos.textContent = 'Intentos: 0/' + maximosIntentos + ' 🎯';
+            });
+
+
+            // Para la logica del Boton Iniciar
+            botonIniciar.addEventListener('click', ()=>{
+            const numeroIngresado = entradaNumero.value;
+            console.log('Botón Iniciar clickeado. Input:', numeroIngresado);
+
+            if (numeroIngresado === '') {
+                console.log('Validación fallida: input vacío');
+                alert('⚠️ Por favor, ingresa un número.');
+                return;
+            }
+
+            //Solo permite numeros
+            if (isNaN(numeroIngresado)) {
+                console.log('Validación fallida: no es número');
+                alert('⚠️ Solo se permiten números. No letras ni caracteres especiales.');
+                entradaNumero.value = '';
+                return;
+            }
+
+            const numero = parseInt(numeroIngresado); // El parseInt convierte a entero el numero ingresado
+            console.log('Número parseado:', numero);
+
+
+            // Validaciones
+            if (numero <= 0) {
+                console.log('Validación fallida: número <= 0');
+                alert('⚠️ El número debe ser mayor que 0.');
+                entradaNumero.value = ''; // El campo queda vacio, luego de la entrada invalida
+                return;
+            }
+
+            if (esModoDificil && (numero < 1 || numero > 100)) {
+                console.log('Validación fallida: fuera de rango difícil');
+                alert('⚠️ En modo difícil, ingresa un número entre 1 y 100.');
+                entradaNumero.value = '';
+                return;
+            }
+
+            if (!esModoDificil && (numero < 1 || numero > 10)) {
+                console.log('Validación fallida: fuera de rango fácil');
+                alert('⚠️ En modo fácil, ingresa un número entre 1 y 10.');
+                entradaNumero.value = '';
+                return;
+            }
+
+            console.log('Validación pasada. Processingggg :)...');
+
+                if (intentosActuales >= maximosIntentos) {
+                    console.log('Máximo de intentos alcanzado');
+                    alert("Has alcanzado el máximo de intentos. Reinicia el juego. 😢");
+                    return;
+                }
+
+                intentosActuales++;
+                console.log('Intento número:', intentosActuales);
+                mostrarIntentos.textContent = 'Intentos: ' + intentosActuales + '/' + maximosIntentos + ' 🎯';
+
+                if (numero > numeroAleatorio){
+                console.log('Adivinanza: muy alto');
+                alert("📈 El numero es muy alto")
+                } else if (numero < numeroAleatorio){
+                console.log('Adivinanza: muy bajo');
+                alert("📉 El numero es muy bajo")
+                 }else{
+                console.log('Adivinanza: correcto! Juego ganado.');
+                alert("🎉 ¡Felicidades! ¡Adivinaste el número!")
+                    botonIniciar.disabled = true;
+                    entradaNumero.disabled = true;
+                    botonReiniciar.style.display = 'inline';
+                }
+
+                if (intentosActuales >= maximosIntentos && numero != numeroAleatorio) {
+                    console.log('Juego perdido. Número era:', numeroAleatorio);
+                    alert("💔 Has perdido. El número era " + numeroAleatorio + ". Reinicia el juego.");
+                    botonIniciar.disabled = true;
+                    entradaNumero.disabled = true;
+                    botonReiniciar.style.display = 'inline';
+                }
+            });
+
+            botonReiniciar.addEventListener('click', ()=>{
+                console.log('Reiniciando juego...');
+                intentosActuales = 0;
+                numeroAleatorio = Math.floor(Math.random() * rango) + 1;
+                console.log('Nuevo número aleatorio:', numeroAleatorio);
+                console.log('Intentos actuales:', intentosActuales);
+                entradaNumero.value = '';
+                entradaNumero.disabled = false;
+                botonIniciar.disabled = false;
+                botonReiniciar.style.display = 'none';
+                mostrarIntentos.textContent = 'Intentos: 0/' + maximosIntentos + ' 🎯';
+                console.log('Juego reiniciado.');
+            });
+
+
+
+
+
+        </script>
+    </main>
+    <footer >
+        <p>&copy; 2025 Jose Milla</p>
+    </footer>    
+
+</body>
+</html>
